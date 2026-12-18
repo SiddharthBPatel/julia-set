@@ -1,2 +1,4 @@
 # macOS
 .DS_Store
+# local notebook, not published
+julia_set.ipynb
