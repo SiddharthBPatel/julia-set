@@ -30,7 +30,7 @@
 
   // --- c readout ---
   function fmt(v) {
-    return v >= 0 ? v.toFixed(4) : v.toFixed(4);
+    return v.toFixed(4);
   }
   function updateReadout() {
     const re = parseFloat(cReal.value);

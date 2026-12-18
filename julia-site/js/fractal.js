@@ -41,12 +41,72 @@
     return buf;
   }
 
+  // Builds the escape-time fragment shader shared by the Julia and Mandelbrot views.
+  // Both iterate z <- z^2 + c with the same escape test (|z|^2 > 4) and the same
+  // coloring (log(1+i) normalized into the LUT); the variants differ only in the
+  // initial z and in where c comes from:
+  //   julia:      z starts at the fragment's coordinate; c is the uniform uC (sliders).
+  //   mandelbrot: z starts at the origin; c is the fragment's coordinate (no uC needed).
+  // zInit/cInit are GLSL expressions evaluated per fragment; uCDecl declares the uC
+  // uniform (empty string for variants that don't use it).
+  function escapeFragSrc({ zInit, cInit, uCDecl }) {
+    return `
+    precision highp float;
+    uniform vec2 uRes;
+    uniform vec2 uCenter;
+    uniform float uHalfW;
+    uniform float uHalfH;
+    uniform int uMaxIter;
+    ${uCDecl}
+    uniform sampler2D uLUT;
+
+    const float R2 = 4.0; // R = 2, escape test via |z|^2 > R^2 (no sqrt, same result)
+
+    void main() {
+      // Fragment pixel center -> complex plane.
+      // uCenter is the viewport center; note the viewport keeps its aspect via halfW/halfH.
+      vec2 uv = gl_FragCoord.xy / uRes; // 0..1, y up
+      vec2 z0 = vec2(
+        uCenter.x + (uv.x - 0.5) * 2.0 * uHalfW,
+        uCenter.y + (uv.y - 0.5) * 2.0 * uHalfH
+      );
+
+      vec2 z = ${zInit};
+      vec2 c = ${cInit};
+
+      int i = 0;
+      for (int n = 1; n < 4096; n++) {
+        if (n >= uMaxIter) break;
+        // z^2 = (x^2 - y^2, 2xy), then + c
+        float x = z.x * z.x - z.y * z.y + c.x;
+        float y = 2.0 * z.x * z.y + c.y;
+        z = vec2(x, y);
+        if (dot(z, z) > R2) {
+          i = n;
+          break;
+        }
+      }
+
+      // norm="log": log(1 + i) / log(1 + maxIter)
+      float t = i == 0 ? 0.0 : log(1.0 + float(i)) / log(1.0 + float(uMaxIter));
+      gl_FragColor = vec4(texture2D(uLUT, vec2(t, 0.5)).rgb, 1.0);
+    }
+  `;
+  }
+
+  const FractalShaders = {
+    julia: escapeFragSrc({ zInit: 'z0', cInit: 'uC', uCDecl: 'uniform vec2 uC;' }),
+    mandelbrot: escapeFragSrc({ zInit: 'vec2(0.0, 0.0)', cInit: 'z0', uCDecl: '' }),
+  };
+
   // Fractal: renders one fractal into a canvas with a complex-plane viewport.
   // fragSrc must declare:
   //   precision highp float;
   //   uniform vec2 uRes; uniform vec2 uCenter; uniform float uHalfW; uniform float uHalfH;
-  //   uniform int uMaxIter; uniform vec2 uC; uniform sampler2D uLUT;
-  // and compute color from the fragment's complex coordinate z0.
+  //   uniform int uMaxIter; uniform sampler2D uLUT;
+  // and compute color from the fragment's complex coordinate. The Julia variant
+  // additionally declares uniform vec2 uC; render() skips the uC upload when the
+  // uniform is absent (getUniformLocation returns null for optimized-out uniforms).
   // lut is assigned after construction (it must be created on this fractal's own GL context).
   class Fractal {
     constructor(canvas, fragSrc, viewport) {
@@ -122,7 +182,7 @@
       gl.uniform1f(this.program.uniforms.uHalfW, v.halfW);
       gl.uniform1f(this.program.uniforms.uHalfH, v.halfH);
       gl.uniform1i(this.program.uniforms.uMaxIter, this.maxIter);
-      gl.uniform2f(this.program.uniforms.uC, this.c[0], this.c[1]);
+      if (this.program.uniforms.uC) gl.uniform2f(this.program.uniforms.uC, this.c[0], this.c[1]);
       gl.activeTexture(gl.TEXTURE0);
       gl.bindTexture(gl.TEXTURE_2D, this.lut);
       if (this.lut) gl.uniform1i(this.program.uniforms.uLUT, 0);
@@ -152,5 +212,6 @@
   }
 
   global.Fractal = Fractal;
+  global.FractalShaders = FractalShaders;
   global.RenderLoop = RenderLoop;
 })(typeof window !== 'undefined' ? window : this);
