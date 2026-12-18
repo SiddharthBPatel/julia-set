@@ -72,17 +72,6 @@ header h1 {
   text-transform: uppercase;
 }
 
-.tagline {
-  margin: 0;
-  font-size: 13px;
-  color: #cdd8e4;
-  max-width: 60ch;
-}
-
-.tagline em {
-  color: var(--header-text);
-}
-
 .reset-view {
   font-family: inherit;
   font-size: 13px;
