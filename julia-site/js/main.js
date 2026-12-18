@@ -206,7 +206,7 @@
 
   // --- cardioid boundary playback: animate c around the main cardioid ---
   // c(θ) = e^{iθ}/2 − e^{2iθ}/4, so θ = 0 sits at the cusp (c = 0.25).
-  const LOOP_SECONDS = 120; // one full loop at 1× speed (~2 minutes)
+  const LOOP_SECONDS = 360; // one full loop at 1× speed (6 minutes)
   let theta = 0;
   let playing = false;
   let lastT = 0;

@@ -113,11 +113,6 @@ header h1 {
   flex: none;
 }
 
-/* controls-toggle adds a bottom margin for vertical stacking; this row is horizontal */
-.playback-controls .controls-toggle {
-  margin-bottom: 0;
-}
-
 .controls-toggle.playing {
   background: var(--accent);
   border-color: var(--accent);
