@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Julia Set Explorer</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1>Julia Set Explorer</h1>
+    <p class="tagline">The Mandelbrot set is the map of all valid Julia parameters. Click it to pick a parameter <em>c</em> and watch the matching Julia set appear.</p>
+  </header>
+
+  <main class="stage" id="stage">
+    <p class="flow-banner" id="flowBanner">
+      <span class="flow-step">1</span> Click the <strong>Mandelbrot set</strong> to choose the parameter <em>c</em>
+      <span class="flow-arrow">&#8594;</span>
+      <span class="flow-step">2</span> The <strong>Julia set</strong> for that <em>c</em> is drawn instantly
+    </p>
+
+    <section class="panel" id="mandelbrotPanel">
+      <h2>Mandelbrot set &mdash; click to pick <em>c</em> <button id="resetView" class="reset-view" type="button" title="Reset zoom and pan of both plots to the default view">Reset view</button></h2>
+      <p class="hint">Every point on this map is a valid parameter <em>c</em>. Click anywhere to move the ring marker &mdash; it shows where the current <em>c</em> sits.</p>
+      <div class="canvas-wrap" id="mandelbrotWrap">
+        <canvas id="mandelbrot"></canvas>
+        <div class="c-marker" id="cMarker" title="current c"></div>
+      </div>
+    </section>
+
+    <section class="panel" id="juliaPanel">
+      <h2>Julia set for <span class="c-live" id="cLive">c = 0</span></h2>
+      <p class="hint">Drag to pan &middot; scroll or pinch to zoom &middot; the Julia set shown is the one defined by the <em>c</em> you picked from the Mandelbrot set.</p>
+      <div class="canvas-wrap">
+        <canvas id="julia"></canvas>
+      </div>
+    </section>
+
+    <section class="controls-section">
+      <div class="controls-bar">
+        <button id="toggleControls" class="controls-toggle" aria-expanded="false" aria-controls="controlsBody">
+          <span class="toggle-caret">&#9662;</span>
+          <span class="toggle-label">Show parameter controls (re, im, iterations)</span>
+        </button>
+        <div class="palette-picker" id="palettePicker">
+          <button id="paletteBtn" class="controls-toggle" aria-expanded="false" aria-controls="paletteMenu" title="Choose the color palette for both plots">
+            <span class="palette-swatch" id="paletteSwatch"></span>
+            <span class="toggle-label" id="paletteLabel">Palette: Inferno</span>
+            <span class="toggle-caret">&#9662;</span>
+          </button>
+          <div class="palette-menu" id="paletteMenu" hidden></div>
+        </div>
+      </div>
+      <div class="controls" id="controlsBody" hidden>
+        <div class="control">
+          <label for="cRe">Re(c)</label>
+          <input id="cRe" type="range" min="-2" max="2" step="0.0001" value="0">
+          <input id="cReVal" class="val" type="number" step="any" min="-2" max="2" value="0" aria-label="Real part of c (editable)">
+        </div>
+        <div class="control">
+          <label for="cIm">Im(c)</label>
+          <input id="cIm" type="range" min="-2" max="2" step="0.0001" value="0">
+          <input id="cImVal" class="val" type="number" step="any" min="-2" max="2" value="0" aria-label="Imaginary part of c (editable)">
+        </div>
+        <div class="control">
+          <label for="maxIter">Max iterations</label>
+          <input id="maxIter" type="range" min="50" max="3000" step="1" value="1000">
+          <input id="maxIterVal" class="val" type="number" step="1" min="50" max="3000" value="1000" aria-label="Maximum iterations (editable)">
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/inferno_data.js"></script>
+  <script src="js/palettes_data.js"></script>
+  <script src="js/palette.js"></script>
+  <script src="js/fractal.js"></script>
+  <script src="js/mandelbrot.js"></script>
+  <script src="js/julia.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
