@@ -20,6 +20,9 @@
   const paletteMenu = $('paletteMenu');
   const paletteSwatch = $('paletteSwatch');
   const paletteLabel = $('paletteLabel');
+  const playCardioid = $('playCardioid');
+  const playSpeed = $('playSpeed');
+  const playSpeedVal = $('playSpeedVal');
 
   const julia = Julia.create($('julia'));
   const mandelbrot = Mandelbrot.create($('mandelbrot'));
@@ -58,14 +61,15 @@
     mandelbrot.dirty = true;
   }
 
-  cReal.addEventListener('input', () => { updateReadout(); applyC(); });
-  cImag.addEventListener('input', () => { updateReadout(); applyC(); });
-  maxIter.addEventListener('input', () => { updateReadout(); applyMaxIter(); });
+  cReal.addEventListener('input', () => { stopPlayback(); updateReadout(); applyC(); });
+  cImag.addEventListener('input', () => { stopPlayback(); updateReadout(); applyC(); });
+  maxIter.addEventListener('input', () => { stopPlayback(); updateReadout(); applyMaxIter(); });
 
   // --- typeable value fields: typing updates the slider -> fractal live;
   //     blur clamps + formats. Empty/invalid input is ignored until valid. ---
   function bindTypeableField(valInput, slider, min, max, apply, format) {
     valInput.addEventListener('input', () => {
+      stopPlayback();
       const v = parseFloat(valInput.value);
       if (!Number.isFinite(v)) return; // partial or empty input: wait
       slider.value = String(Math.max(min, Math.min(max, v)));
@@ -93,6 +97,7 @@
     let lastX = 0, lastY = 0;
 
     canvas.addEventListener('pointerdown', (e) => {
+      stopPlayback();
       dragging = true;
       lastX = e.clientX;
       lastY = e.clientY;
@@ -196,6 +201,61 @@
     resetViewport(julia, Julia.DEFAULT_VIEWPORT);
     resetViewport(mandelbrot, Mandelbrot.DEFAULT_VIEWPORT);
     positionCMarker();
+  });
+
+  // --- cardioid boundary playback: animate c around the main cardioid ---
+  // c(θ) = e^{iθ}/2 − e^{2iθ}/4, so θ = 0 sits at the cusp (c = 0.25).
+  const LOOP_SECONDS = 25; // one full loop at 1× speed
+  let theta = 0;
+  let playing = false;
+  let lastT = 0;
+  let rafId = 0;
+
+  function cardioidC(t) {
+    return [Math.cos(t) / 2 - Math.cos(2 * t) / 4,
+            Math.sin(t) / 2 - Math.sin(2 * t) / 4];
+  }
+
+  function tick(t) {
+    if (!playing) return;
+    const dt = Math.min(Math.max(t - lastT, 0) / 1000, 0.1); // clamp: tab-switch spike guard
+    lastT = t;
+    theta = (theta + dt * parseFloat(playSpeed.value) * 2 * Math.PI / LOOP_SECONDS) % (2 * Math.PI);
+    const [re, im] = cardioidC(theta);
+    cReal.value = String(re); // slider step 0.0001 quantization is invisible
+    cImag.value = String(im);
+    updateReadout();          // syncs cLive text, numeric fields, c-marker
+    applyC();                 // pushes c into the Julia shader
+    rafId = requestAnimationFrame(tick);
+  }
+
+  function startPlayback() {
+    if (playing) return;
+    playing = true;
+    playCardioid.textContent = '\u23F8 Pause';
+    playCardioid.setAttribute('aria-pressed', 'true');
+    playCardioid.classList.add('playing');
+    lastT = performance.now(); // resume is continuous: θ picks up where it paused
+    rafId = requestAnimationFrame(tick);
+  }
+
+  function stopPlayback() {
+    if (!playing) return;
+    playing = false;
+    cancelAnimationFrame(rafId);
+    playCardioid.textContent = '\u25B6 Play cardioid';
+    playCardioid.setAttribute('aria-pressed', 'false');
+    playCardioid.classList.remove('playing');
+  }
+
+  playCardioid.addEventListener('click', () => {
+    if (playing) stopPlayback();
+    else startPlayback();
+  });
+
+  // Speed is a playback control, not a c control: updating it never stops playback.
+  playSpeed.addEventListener('input', () => {
+    playSpeedVal.textContent = parseFloat(playSpeed.value) + '\u00D7';
   });
 
   // --- palette picker ---

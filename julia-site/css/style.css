@@ -105,6 +105,56 @@ header h1 {
   color: var(--header-bg);
 }
 
+/* --- cardioid playback controls (live inside the Mandelbrot panel h2) --- */
+.playback-controls {
+  margin-left: auto; /* push playback + reset group to the right of the title */
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+/* the group's own auto margin does the pinning; inner buttons stay flush */
+.playback-controls .reset-view,
+.playback-controls + .reset-view {
+  margin-left: 0;
+}
+
+.reset-view.playing {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--header-bg);
+}
+
+.reset-view.playing:hover {
+  background: #f28c33;
+  border-color: #f28c33;
+}
+
+.speed-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #cdd8e4; /* muted on the navy header band, matches .tagline */
+  flex: none;
+}
+
+.speed-control input[type="range"] {
+  width: 90px;
+  accent-color: var(--header-text);
+  cursor: pointer;
+}
+
+.speed-control #playSpeedVal {
+  display: inline-block;
+  min-width: 5ch; /* keeps "0.25×" from shifting the Reset view button */
+  color: var(--header-text);
+}
+
 main {
   display: grid;
   grid-template-columns: 1fr 1fr;
