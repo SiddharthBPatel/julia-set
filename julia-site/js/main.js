@@ -206,6 +206,10 @@
 
   // --- cardioid boundary playback: animate c around the main cardioid ---
   // c(θ) = e^{iθ}/2 − e^{2iθ}/4, so θ = 0 sits at the cusp (c = 0.25).
+  // The whole loop is scaled radially by PATH_SCALE: nudging the path just off
+  // the exact boundary pushes c through slightly richer parameter values,
+  // which yields noticeably more flowery Julia sets along the loop.
+  const PATH_SCALE = 1.02;
   const LOOP_SECONDS = 360; // one full loop at 1× speed (6 minutes)
   let theta = 0;
   let playing = false;
@@ -213,8 +217,9 @@
   let rafId = 0;
 
   function cardioidC(t) {
-    return [Math.cos(t) / 2 - Math.cos(2 * t) / 4,
-            Math.sin(t) / 2 - Math.sin(2 * t) / 4];
+    const re = Math.cos(t) / 2 - Math.cos(2 * t) / 4;
+    const im = Math.sin(t) / 2 - Math.sin(2 * t) / 4;
+    return [re * PATH_SCALE, im * PATH_SCALE];
   }
 
   function tick(t) {
