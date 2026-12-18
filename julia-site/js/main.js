@@ -21,6 +21,7 @@
   const paletteSwatch = $('paletteSwatch');
   const paletteLabel = $('paletteLabel');
   const playCardioid = $('playCardioid');
+  const playLabel = $('playLabel');
   const playSpeed = $('playSpeed');
   const playSpeedVal = $('playSpeedVal');
 
@@ -205,7 +206,7 @@
 
   // --- cardioid boundary playback: animate c around the main cardioid ---
   // c(θ) = e^{iθ}/2 − e^{2iθ}/4, so θ = 0 sits at the cusp (c = 0.25).
-  const LOOP_SECONDS = 25; // one full loop at 1× speed
+  const LOOP_SECONDS = 120; // one full loop at 1× speed (~2 minutes)
   let theta = 0;
   let playing = false;
   let lastT = 0;
@@ -232,7 +233,7 @@
   function startPlayback() {
     if (playing) return;
     playing = true;
-    playCardioid.textContent = '\u23F8 Pause';
+    playLabel.textContent = '\u23F8 Pause';
     playCardioid.setAttribute('aria-pressed', 'true');
     playCardioid.classList.add('playing');
     lastT = performance.now(); // resume is continuous: θ picks up where it paused
@@ -243,7 +244,7 @@
     if (!playing) return;
     playing = false;
     cancelAnimationFrame(rafId);
-    playCardioid.textContent = '\u25B6 Play cardioid';
+    playLabel.textContent = '\u25B6 Play cardioid';
     playCardioid.setAttribute('aria-pressed', 'false');
     playCardioid.classList.remove('playing');
   }

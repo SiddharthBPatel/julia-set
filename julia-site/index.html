@@ -20,12 +20,7 @@
     </p>
 
     <section class="panel" id="mandelbrotPanel">
-      <h2>Mandelbrot set &mdash; click to pick <em>c</em>
-        <span class="playback-controls">
-          <button id="playCardioid" class="reset-view" type="button" aria-pressed="false" title="Animate c around the main cardioid boundary">&#9654; Play cardioid</button>
-          <label class="speed-control" title="Playback speed">Speed <input id="playSpeed" type="range" min="0.25" max="4" step="0.25" value="1"><span id="playSpeedVal">1&#215;</span></label>
-        </span>
-        <button id="resetView" class="reset-view" type="button" title="Reset zoom and pan of both plots to the default view">Reset view</button></h2>
+      <h2>Mandelbrot set &mdash; click to pick <em>c</em> <button id="resetView" class="reset-view" type="button" title="Reset zoom and pan of both plots to the default view">Reset view</button></h2>
       <p class="hint">Every point on this map is a valid parameter <em>c</em>. Click anywhere to move the ring marker &mdash; it shows where the current <em>c</em> sits.</p>
       <div class="canvas-wrap" id="mandelbrotWrap">
         <canvas id="mandelbrot"></canvas>
@@ -55,6 +50,12 @@
           </button>
           <div class="palette-menu" id="paletteMenu" hidden></div>
         </div>
+        <span class="playback-controls">
+          <button id="playCardioid" class="controls-toggle" type="button" aria-pressed="false" title="Animate c around the main cardioid boundary">
+            <span class="toggle-label" id="playLabel">&#9654; Play cardioid</span>
+          </button>
+          <label class="speed-control" title="Playback speed">Speed <input id="playSpeed" type="range" min="0.25" max="4" step="0.25" value="1"><span id="playSpeedVal">1&#215;</span></label>
+        </span>
       </div>
       <div class="controls" id="controlsBody" hidden>
         <div class="control">
